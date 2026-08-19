@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Unit Test Suite - Skrining Faktor Risiko Anemia Remaja Putri</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 2rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: #38bdf8;
+    }
+    .summary-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 1.25rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 2rem;
+    }
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .stat-val {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+    .stat-val.passed { color: #4ade80; }
+    .stat-val.failed { color: #f87171; }
+    .test-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .test-item {
+      background: #1e293b;
+      border-left: 4px solid #64748b;
+      padding: 1rem;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .test-item.pass {
+      border-left-color: #22c55e;
+      background: rgba(34, 197, 94, 0.08);
+    }
+    .test-item.fail {
+      border-left-color: #ef4444;
+      background: rgba(239, 68, 68, 0.15);
+    }
+    .test-info {
+      flex: 1;
+    }
+    .test-num {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .test-title {
+      font-size: 0.95rem;
+      margin-top: 0.2rem;
+      color: #e2e8f0;
+    }
+    .test-detail {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-top: 0.25rem;
+    }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: bold;
+      padding: 0.25rem 0.6rem;
+      border-radius: 9999px;
+      text-transform: uppercase;
+    }
+    .badge.pass {
+      background: #166534;
+      color: #86efac;
+    }
+    .badge.fail {
+      background: #991b1b;
+      color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+  <h1>Unit Test Suite</h1>
+  <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 1.5rem;">
+    Pengujian Wajib 20 Kasus Sesuai Dokumen Panduan Interpretasi & Skoring Kuesioner Faktor Risiko Anemia Defisiensi Besi pada Remaja Putri
+  </p>
+
+  <div class="summary-card">
+    <div class="stat-item">
+      <span style="color:#94a3b8; font-size:0.8rem;">TOTAL PENGUJIAN</span>
+      <span class="stat-val" id="total-tests">0</span>
+    </div>
+    <div class="stat-item">
+      <span style="color:#94a3b8; font-size:0.8rem;">BERHASIL (PASS)</span>
+      <span class="stat-val passed" id="passed-tests">0</span>
+    </div>
+    <div class="stat-item">
+      <span style="color:#94a3b8; font-size:0.8rem;">GAGAL (FAIL)</span>
+      <span class="stat-val failed" id="failed-tests">0</span>
+    </div>
+  </div>
+
+  <div class="test-list" id="test-results"></div>
+
+  <script src="scoring-config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const tests = [
+      {
+        id: 1,
+        title: "Skor 0 menghasilkan risiko rendah",
+        run: () => {
+          const res = RiskClassifier.classify(0);
+          return { pass: res === 'low', detail: `Expected 'low', got '${res}'` };
+        }
+      },
+      {
+        id: 2,
+        title: "Skor 8 menghasilkan risiko rendah",
+        run: () => {
+          const res = RiskClassifier.classify(8);
+          return { pass: res === 'low', detail: `Expected 'low', got '${res}'` };
+        }
+      },
+      {
+        id: 3,
+        title: "Skor 9 menghasilkan risiko sedang",
+        run: () => {
+          const res = RiskClassifier.classify(9);
+          return { pass: res === 'medium', detail: `Expected 'medium', got '${res}'` };
+        }
+      },
+      {
+        id: 4,
+        title: "Skor 18 menghasilkan risiko sedang",
+        run: () => {
+          const res = RiskClassifier.classify(18);
+          return { pass: res === 'medium', detail: `Expected 'medium', got '${res}'` };
+        }
+      },
+      {
+        id: 5,
+        title: "Skor 19 menghasilkan risiko tinggi",
+        run: () => {
+          const res = RiskClassifier.classify(19);
+          return { pass: res === 'high', detail: `Expected 'high', got '${res}'` };
+        }
+      },
+      {
+        id: 6,
+        title: "Hb 12 menghasilkan status normal",
+        run: () => {
+          const res = HbInterpreter.classify(12);
+          return { pass: res === 'normal', detail: `Expected 'normal', got '${res}'` };
+        }
+      },
+      {
+        id: 7,
+        title: "Hb 11,9 menghasilkan anemia ringan",
+        run: () => {
+          const res = HbInterpreter.classify(11.9);
+          return { pass: res === 'mild', detail: `Expected 'mild', got '${res}'` };
+        }
+      },
+      {
+        id: 8,
+        title: "Hb 11 menghasilkan anemia ringan",
+        run: () => {
+          const res = HbInterpreter.classify(11);
+          return { pass: res === 'mild', detail: `Expected 'mild', got '${res}'` };
+        }
+      },
+      {
+        id: 9,
+        title: "Hb 10,9 menghasilkan anemia sedang",
+        run: () => {
+          const res = HbInterpreter.classify(10.9);
+          return { pass: res === 'moderate', detail: `Expected 'moderate', got '${res}'` };
+        }
+      },
+      {
+        id: 10,
+        title: "Hb 8 menghasilkan anemia sedang",
+        run: () => {
+          const res = HbInterpreter.classify(8);
+          return { pass: res === 'moderate', detail: `Expected 'moderate', got '${res}'` };
+        }
+      },
+      {
+        id: 11,
+        title: "Hb 7,9 menghasilkan anemia berat",
+        run: () => {
+          const res = HbInterpreter.classify(7.9);
+          return { pass: res === 'severe', detail: `Expected 'severe', got '${res}'` };
+        }
+      },
+      {
+        id: 12,
+        title: "Responden belum menstruasi tidak diwajibkan mengisi nomor 2–5 & skor = 0",
+        run: () => {
+          const res = ScoringEngine.calculateMenstrual({ q1: 'belum' });
+          const pass = res.score === 0 && res.applicable === false;
+          return { pass, detail: `Score: ${res.score}, Applicable: ${res.applicable}` };
+        }
+      },
+      {
+        id: 13,
+        title: "Responden tidak mendapatkan TTD tidak diwajibkan mengisi nomor 13",
+        run: () => {
+          const resNo = ScoringEngine.calculateTTD({ q12: 'tidak' });
+          const resUnk = ScoringEngine.calculateTTD({ q12: 'tidak_tahu' });
+          const pass = resNo.score === 1 && resNo.q13Applicable === false &&
+                       resUnk.score === 1 && resUnk.q13Applicable === false;
+          return { pass, detail: `Tidak: score=${resNo.score}, app=${resNo.q13Applicable} | Tidak tahu: score=${resUnk.score}, app=${resUnk.q13Applicable}` };
+        }
+      },
+      {
+        id: 14,
+        title: "Jawaban 'Tidak tahu' pada riwayat cacingan bernilai 0",
+        run: () => {
+          const res = ScoringEngine.calculateHealth({ q15: 'tidak_tahu' });
+          const pass = res.details.q15 === 0;
+          return { pass, detail: `Score Q15: ${res.details.q15}` };
+        }
+      },
+      {
+        id: 15,
+        title: "Jawaban 'Kadang-kadang' pada sayuran hijau bernilai 0",
+        run: () => {
+          const res = ScoringEngine.calculateDiet({ q8: 'kadang' });
+          const pass = res.details.q8 === 0;
+          return { pass, detail: `Score Q8: ${res.details.q8}` };
+        }
+      },
+      {
+        id: 16,
+        title: "Jawaban 'Kadang-kadang' pada vitamin C bernilai 0",
+        run: () => {
+          const res = ScoringEngine.calculateDiet({ q11: 'kadang' });
+          const pass = res.details.q11 === 0;
+          return { pass, detail: `Score Q11: ${res.details.q11}` };
+        }
+      },
+      {
+        id: 17,
+        title: "Jawaban 'Pernah dari media' pada edukasi anemia bernilai 0",
+        run: () => {
+          const res = ScoringEngine.calculateSocial({ q20: 'media' });
+          const pass = res.details.q20 === 0;
+          return { pass, detail: `Score Q20: ${res.details.q20}` };
+        }
+      },
+      {
+        id: 18,
+        title: "Tanda bahaya menghasilkan rekomendasi rujukan tanpa bergantung pada skor",
+        run: () => {
+          const hasDanger = DangerFlagChecker.check([true, false, false, false]);
+          const activeFlags = DangerFlagChecker.getActiveFlags([true, false, false, false]);
+          const recs = RecommendationEngine.generate('low', 'normal', [], hasDanger, activeFlags);
+          const pass = recs.dangerReferral !== null &&
+                       recs.dangerReferral.message.includes('Terdapat tanda bahaya') &&
+                       recs.priorityOrder[0] === 'danger';
+          return { pass, detail: `Danger referral present: ${!!recs.dangerReferral}, Priority 1st: ${recs.priorityOrder[0]}` };
+        }
+      },
+      {
+        id: 19,
+        title: "Status Hb mempunyai prioritas lebih tinggi daripada kategori risiko",
+        run: () => {
+          const recs = RecommendationEngine.generate('low', 'moderate', [], false, []);
+          const pass = recs.priorityOrder[0] === 'hb' && recs.hbRec.length > 0;
+          return { pass, detail: `Priority Order: ${recs.priorityOrder.join(' -> ')}` };
+        }
+      },
+      {
+        id: 20,
+        title: "Seluruh subtotal sama dengan jumlah skor total",
+        run: () => {
+          const answers = {
+            q1: 'ya', q2: 'tidak_teratur', q3: '7_atau_lebih', q4: 'lebih_6', q5: 'ya', // 1+2+2+1 = 6
+            q6: 'tidak_pernah', q7: 'ya', q8: 'jarang', q9: 'sering', q10: 'ya', q11: 'tidak', // 3+1+1+2+2+1 = 10
+            q12: 'ya', q13: 'jarang', // 0 + 2 = 2
+            q15: 'ya', q16: 'ya', q17: 'ya', q18: 'ya', // 2+1+2+2 = 7
+            q19: 'terbatas', q20: 'belum_pernah' // 1 + 1 = 2
+          };
+          const symptoms = Array(10).fill(true); // 10
+
+          const sections = {
+            menstrual: ScoringEngine.calculateMenstrual(answers),
+            diet: ScoringEngine.calculateDiet(answers),
+            ttd: ScoringEngine.calculateTTD(answers),
+            health: ScoringEngine.calculateHealth(answers),
+            symptoms: ScoringEngine.calculateSymptoms(symptoms),
+            social: ScoringEngine.calculateSocial(answers)
+          };
+
+          const calculatedTotal = ScoringEngine.calculateTotal(sections);
+          const sumOfSubtotals = sections.menstrual.score +
+                                 sections.diet.score +
+                                 sections.ttd.score +
+                                 sections.health.score +
+                                 sections.symptoms.score +
+                                 sections.social.score;
+
+          const pass = calculatedTotal === sumOfSubtotals && calculatedTotal === (6 + 10 + 2 + 7 + 10 + 2); // 37
+          return { pass, detail: `Calculated Total: ${calculatedTotal}, Sum: ${sumOfSubtotals} (Expected: 37)` };
+        }
+      }
+    ];
+
+    let passedCount = 0;
+    let failedCount = 0;
+    const resultsContainer = document.getElementById('test-results');
+
+    tests.forEach((t) => {
+      let result;
+      try {
+        result = t.run();
+      } catch (e) {
+        result = { pass: false, detail: 'Error thrown: ' + e.message };
+      }
+
+      if (result.pass) passedCount++;
+      else failedCount++;
+
+      const el = document.createElement('div');
+      el.className = `test-item ${result.pass ? 'pass' : 'fail'}`;
+      el.innerHTML = `
+        <div class="test-info">
+          <div class="test-num">Uji #${t.id}</div>
+          <div class="test-title">${t.title}</div>
+          <div class="test-detail">${result.detail || ''}</div>
+        </div>
+        <span class="badge ${result.pass ? 'pass' : 'fail'}">${result.pass ? 'PASS' : 'FAIL'}</span>
+      `;
+      resultsContainer.appendChild(el);
+    });
+
+    document.getElementById('total-tests').textContent = tests.length;
+    document.getElementById('passed-tests').textContent = passedCount;
+    document.getElementById('failed-tests').textContent = failedCount;
+  </script>
+</body>
+</html>

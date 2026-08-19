@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Skrining Faktor Risiko Anemia Remaja Putri</title>
+    <meta name="description" content="Dashboard skrining awal faktor risiko anemia defisiensi besi pada remaja putri berdasarkan panduan interpretasi dan skoring kuesioner.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header id="main-header">
+        <div class="header-content">
+            <div class="header-left">
+                <div class="logo-icon"><span class="material-icons-round">local_hospital</span></div>
+                <div>
+                    <h1>Skrining Faktor Risiko Anemia</h1>
+                    <p class="subtitle">Remaja Putri — Panduan Interpretasi & Skoring</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="header-badge"><span class="material-icons-round">info</span> Alat Skrining Awal</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Nav Tabs -->
+    <nav class="nav-tabs" id="main-nav">
+        <button class="nav-tab active" data-page="questionnaire" onclick="switchPage('questionnaire')">
+            <span class="material-icons-round">assignment</span>
+            <span class="tab-text">Kuesioner</span>
+        </button>
+        <button class="nav-tab" data-page="individual" onclick="switchPage('individual')">
+            <span class="material-icons-round">person</span>
+            <span class="tab-text">Hasil Individu</span>
+        </button>
+        <button class="nav-tab" data-page="dashboard" onclick="switchPage('dashboard')">
+            <span class="material-icons-round">dashboard</span>
+            <span class="tab-text">Dashboard Agregat</span>
+        </button>
+        <button class="nav-tab" data-page="data" onclick="switchPage('data')">
+            <span class="material-icons-round">storage</span>
+            <span class="tab-text">Data & Ekspor</span>
+        </button>
+    </nav>
+
+    <main id="app-main">
+
+        <!-- ==================== TAB 1: KUESIONER ==================== -->
+        <div class="tab-page active" id="page-questionnaire">
+
+            <!-- A. IDENTITAS & ANTROPOMETRI -->
+            <div class="card section-gap" id="section-identity">
+                <div class="card-header-row">
+                    <span class="section-number">A</span>
+                    <span class="material-icons-round">badge</span>
+                    <h3>Identitas & Antropometri</h3>
+                </div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label>ID Responden</label>
+                        <input type="text" id="respondent-id" readonly placeholder="Otomatis">
+                    </div>
+                    <div class="field">
+                        <label>Nama / Inisial <span class="required">*</span></label>
+                        <input type="text" id="respondent-name" placeholder="Masukkan nama atau inisial">
+                    </div>
+                    <div class="field">
+                        <label>Usia (tahun) <span class="required">*</span></label>
+                        <input type="number" id="respondent-age" min="10" max="25" placeholder="contoh: 16">
+                    </div>
+                    <div class="field">
+                        <label>Kelas <span class="required">*</span></label>
+                        <input type="text" id="respondent-class" placeholder="contoh: XI IPA 2">
+                    </div>
+                    <div class="field">
+                        <label>Sekolah <span class="required">*</span></label>
+                        <input type="text" id="respondent-school" placeholder="Nama sekolah">
+                    </div>
+                    <div class="field">
+                        <label>Berat Badan (kg) <span class="required">*</span></label>
+                        <input type="number" id="respondent-weight" step="0.1" min="20" placeholder="contoh: 50.5">
+                    </div>
+                    <div class="field">
+                        <label>Tinggi Badan (cm) <span class="required">*</span></label>
+                        <input type="number" id="respondent-height" step="0.1" min="100" placeholder="contoh: 155">
+                    </div>
+                    <div class="field">
+                        <label>Tanggal Pengisian <span class="required">*</span></label>
+                        <input type="date" id="respondent-date">
+                    </div>
+                    <div class="field">
+                        <label>Kadar Hb (g/dL) — <em>opsional</em></label>
+                        <input type="number" id="respondent-hb" step="0.1" min="0" max="25" placeholder="Kosongkan jika belum diperiksa">
+                    </div>
+                </div>
+                <div id="bmi-display" class="inline-note hidden">BMI: <strong id="bmi-value">—</strong> kg/m² (informasi saja, bukan klasifikasi status gizi remaja)</div>
+            </div>
+
+            <!-- B. RIWAYAT MENSTRUASI -->
+            <div class="card section-gap" id="section-menstrual">
+                <div class="card-header-row">
+                    <span class="section-number">B</span>
+                    <span class="material-icons-round">calendar_month</span>
+                    <h3>Riwayat Menstruasi</h3>
+                    <span class="question-score-badge badge badge-info" id="menstrual-subtotal">0 / 6</span>
+                </div>
+
+                <!-- Q1: Status menstruasi (no score) -->
+                <div class="question-block" id="q1-block">
+                    <div class="question-label">
+                        <span class="question-number">1</span>
+                        <span class="question-text">Apakah kamu sudah mengalami menstruasi?</span>
+                    </div>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="q1" value="ya" onchange="handleMenstrualToggle()"><label>Ya, sudah menstruasi</label></label>
+                        <label class="radio-option"><input type="radio" name="q1" value="belum" onchange="handleMenstrualToggle()"><label>Belum pernah menstruasi</label></label>
+                    </div>
+                </div>
+
+                <!-- Q2-Q5: Disabled if belum menstruasi -->
+                <div id="menstrual-questions">
+                    <!-- Q2 -->
+                    <div class="question-block" id="q2-block">
+                        <div class="question-label">
+                            <span class="question-number">2</span>
+                            <span class="question-text">Bagaimana siklus menstruasimu?</span>
+                        </div>
+                        <div class="radio-group">
+                            <label class="radio-option"><input type="radio" name="q2" value="teratur"><label>Teratur, sekitar 21–35 hari</label></label>
+                            <label class="radio-option"><input type="radio" name="q2" value="tidak_teratur"><label>Tidak teratur</label></label>
+                        </div>
+                    </div>
+                    <!-- Q3 -->
+                    <div class="question-block" id="q3-block">
+                        <div class="question-label">
+                            <span class="question-number">3</span>
+                            <span class="question-text">Berapa lama menstruasimu berlangsung?</span>
+                        </div>
+                        <div class="radio-group">
+                            <label class="radio-option"><input type="radio" name="q3" value="kurang_7"><label>Kurang dari 7 hari</label></label>
+                            <label class="radio-option"><input type="radio" name="q3" value="7_atau_lebih"><label>7 hari atau lebih</label></label>
+                        </div>
+                    </div>
+                    <!-- Q4 -->
+                    <div class="question-block" id="q4-block">
+                        <div class="question-label">
+                            <span class="question-number">4</span>
+                            <span class="question-text">Berapa banyak pembalut yang kamu gunakan pada hari terbanyak?</span>
+                        </div>
+                        <div class="radio-group">
+                            <label class="radio-option"><input type="radio" name="q4" value="1_3"><label>1–3 buah per hari</label></label>
+                            <label class="radio-option"><input type="radio" name="q4" value="4_6"><label>4–6 buah per hari</label></label>
+                            <label class="radio-option"><input type="radio" name="q4" value="lebih_6"><label>Lebih dari 6 buah atau sering rembes</label></label>
+                        </div>
+                    </div>
+                    <!-- Q5 -->
+                    <div class="question-block" id="q5-block">
+                        <div class="question-label">
+                            <span class="question-number">5</span>
+                            <span class="question-text">Apakah kamu mengalami nyeri haid berat?</span>
+                        </div>
+                        <div class="radio-group">
+                            <label class="radio-option"><input type="radio" name="q5" value="tidak"><label>Tidak</label></label>
+                            <label class="radio-option"><input type="radio" name="q5" value="ya"><label>Ya</label></label>
+                        </div>
+                    </div>
+                </div>
+                <div id="menstrual-na" class="na-badge hidden"><span class="material-icons-round" style="font-size:16px">info</span> Belum berlaku — responden belum menstruasi</div>
+            </div>
+
+            <!-- C. POLA KONSUMSI MAKANAN -->
+            <div class="card section-gap" id="section-diet">
+                <div class="card-header-row">
+                    <span class="section-number">C</span>
+                    <span class="material-icons-round">restaurant</span>
+                    <h3>Pola Konsumsi Makanan</h3>
+                    <span class="question-score-badge badge badge-info" id="diet-subtotal">0 / 10</span>
+                </div>
+                <!-- Q6 -->
+                <div class="question-block" id="q6-block">
+                    <div class="question-label">
+                        <span class="question-number">6</span>
+                        <span class="question-text">Seberapa sering kamu mengonsumsi protein hewani (daging, ikan, telur, susu)?</span>
+                    </div>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="q6" value="setiap_hari"><label>Setiap hari</label></label>
+                        <label class="radio-option"><input type="radio" name="q6" value="3_5_minggu"><label>3–5 kali per minggu</label></label>
+                        <label class="radio-option"><input type="radio" name="q6" value="1_2_minggu"><label>1–2 kali per minggu</label></label>
+                        <label class="radio-option"><input type="radio" name="q6" value="tidak_pernah"><label>Tidak pernah</label></label>
+                    </div>
+                </div>
+                <!-- Q7 -->
+                <div class="question-block" id="q7-block">
+                    <div class="question-label">
+                        <span class="question-number">7</span>
+                        <span class="question-text">Apakah kamu vegetarian, vegan, atau membatasi konsumsi daging?</span>
+                    </div>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="q7" value="tidak"><label>Tidak</label></label>
+                        <label class="radio-option"><input type="radio" name="q7" value="ya"><label>Ya</label></label>
+                    </div>
+                </div>
+                <!-- Q8 -->
+                <div class="question-block" id="q8-block">
+                    <div class="question-label">
+                        <span class="question-number">8</span>
+                        <span class="question-text">Seberapa sering kamu mengonsumsi sayuran hijau?</span>
+                    </div>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="q8" value="sering"><label>Sering, minimal 4 kali per minggu</label></label>
+                        <label class="radio-option"><input type="radio" name="q8" value="kadang"><label>Kadang-kadang</label></label>
+                        <label class="radio-option"><input type="radio" name="q8" value="jarang"><label>Jarang atau tidak pernah</label></label>
+                    </div>
+                </div>
+                <!-- Q9 -->
+                <div class="question-block" id="q9-block">
+                    <div class="question-label">
+                        <span class="question-number">9</span>
+                        <span class="question-text">Apakah kamu minum teh atau kopi bersamaan dengan makan?</span>
+                    </div>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="q9" value="tidak_pernah"><label>Tidak pernah</label></label>
+                        <label class="radio-option"><input type="radio" name="q9" value="kadang"><label>Kadang-kadang</label></label>
+                        <label class="radio-option"><input type="radio" name="q9" value="sering"><label>Sering</label></label>
+                    </div>
+                </div>
+                <!-- Q10 -->
+                <div class="question-block" id="q10-block">
+                    <div class="question-label">
+                        <span class="question-number">10</span>
+                        <span class="question-text">Apakah kamu sedang menjalani diet ketat atau membatasi porsi makan?</span>
+                    </div>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="q10" value="tidak"><label>Tidak</label></label>
+                        <label class="radio-option"><input type="radio" name="q10" value="ya"><label>Ya</label></label>
+                    </div>
+                </div>
+                <!-- Q11 -->
+                <div class="question-block" id="q11-block">
+                    <div class="question-label">
+                        <span class="question-number">11</span>
+                        <span class="question-text">Apakah kamu mengonsumsi vitamin C bersama makanan sumber besi?</span>
+                    </div>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="q11" value="ya"><label>Ya</label></label>
+                        <label class="radio-option"><input type="radio" name="q11" value="kadang"><label>Kadang-kadang</label></label>
+                        <label class="radio-option"><input type="radio" name="q11" value="tidak"><label>Tidak</label></label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- D. TABLET TAMBAH DARAH -->
+            <div class="card section-gap" id="section-ttd">
+                <div class="card-header-row">
+                    <span class="section-number">D</span>
+                    <span class="material-icons-round">medication</span>
+                    <h3>Tablet Tambah Darah (TTD)</h3>
+                    <span class="question-score-badge badge badge-info" id="ttd-subtotal">0 / 3</span>
+                </div>
+                <!-- Q12 -->
+                <div class="question-block" id="q12-block">
+                    <div class="question-label">
+                        <span class="question-number">12</span>
+                        <span class="question-text">Apakah kamu pernah mendapatkan Tablet Tambah Darah (TTD)?</span>
+                    </div>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="q12" value="ya" onchange="handleTTDToggle()"><label>Ya</label></label>
+                        <label class="radio-option"><input type="radio" name="q12" value="tidak" onchange="handleTTDToggle()"><label>Tidak</label></label>
+                        <label class="radio-option"><input type="radio" name="q12" value="tidak_tahu" onchange="handleTTDToggle()"><label>Tidak tahu</label></label>
+                    </div>
+                </div>
+                <!-- Q13 -->
+                <div id="q13-wrapper">
+                    <div class="question-block" id="q13-block">
+                        <div class="question-label">
+                            <span class="question-number">13</span>
+                            <span class="question-text">Seberapa rutin kamu minum TTD?</span>
+                        </div>
+                        <div class="radio-group">
+                            <label class="radio-option"><input type="radio" name="q13" value="rutin"><label>Rutin setiap minggu</label></label>
+                            <label class="radio-option"><input type="radio" name="q13" value="kadang_lupa"><label>Kadang-kadang lupa</label></label>
+                            <label class="radio-option"><input type="radio" name="q13" value="jarang"><label>Jarang atau tidak pernah diminum</label></label>
+                        </div>
+                    </div>
+                </div>
+                <div id="ttd-na" class="na-badge hidden"><span class="material-icons-round" style="font-size:16px">info</span> Tidak berlaku — responden tidak mendapatkan TTD</div>
+
+                <!-- Q14 (no score) -->
+                <div class="question-block" id="q14-block">
+                    <div class="question-label">
+                        <span class="question-number">14</span>
+                        <span class="question-text">Jika tidak rutin, apa alasan utamanya? <em>(tidak diberi poin)</em></span>
+                    </div>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="q14" value="mual"><label>Mual atau efek samping</label></label>
+                        <label class="radio-option"><input type="radio" name="q14" value="lupa"><label>Lupa</label></label>
+                        <label class="radio-option"><input type="radio" name="q14" value="tidak_perlu"><label>Tidak merasa perlu</label></label>
+                        <label class="radio-option"><input type="radio" name="q14" value="takut"><label>Takut atau tidak mengetahui manfaat</label></label>
+                        <label class="radio-option"><input type="radio" name="q14" value="lainnya"><label>Lainnya</label></label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- E. RIWAYAT KESEHATAN & INFEKSI -->
+            <div class="card section-gap" id="section-health">
+                <div class="card-header-row">
+                    <span class="section-number">E</span>
+                    <span class="material-icons-round">health_and_safety</span>
+                    <h3>Riwayat Kesehatan & Infeksi</h3>
+                    <span class="question-score-badge badge badge-info" id="health-subtotal">0 / 7</span>
+                </div>
+                <!-- Q15 -->
+                <div class="question-block" id="q15-block">
+                    <div class="question-label">
+                        <span class="question-number">15</span>
+                        <span class="question-text">Apakah kamu pernah atau diduga mengalami cacingan?</span>
+                    </div>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="q15" value="ya"><label>Ya</label></label>
+                        <label class="radio-option"><input type="radio" name="q15" value="tidak"><label>Tidak</label></label>
+                        <label class="radio-option"><input type="radio" name="q15" value="tidak_tahu"><label>Tidak tahu</label></label>
+                    </div>
+                </div>
+                <!-- Q16 -->
+                <div class="question-block" id="q16-block">
+                    <div class="question-label">
+                        <span class="question-number">16</span>
+                        <span class="question-text">Apakah lingkungan tempat tinggalmu memiliki sanitasi yang kurang baik?</span>
+                    </div>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="q16" value="ya"><label>Ya</label></label>
+                        <label class="radio-option"><input type="radio" name="q16" value="tidak"><label>Tidak</label></label>
+                    </div>
+                </div>
+                <!-- Q17 -->
+                <div class="question-block" id="q17-block">
+                    <div class="question-label">
+                        <span class="question-number">17</span>
+                        <span class="question-text">Apakah kamu memiliki penyakit kronis (misalnya penyakit ginjal, jantung, dll)?</span>
+                    </div>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="q17" value="ya" onchange="handleChronicToggle()"><label>Ya</label></label>
+                        <label class="radio-option"><input type="radio" name="q17" value="tidak" onchange="handleChronicToggle()"><label>Tidak</label></label>
+                    </div>
+                    <div id="q17-detail" class="conditional-input hidden">
+                        <div class="field">
+                            <label>Nama penyakit:</label>
+                            <input type="text" id="q17-disease-name" placeholder="Sebutkan nama penyakit">
+                        </div>
+                    </div>
+                </div>
+                <!-- Q18 -->
+                <div class="question-block" id="q18-block">
+                    <div class="question-label">
+                        <span class="question-number">18</span>
+                        <span class="question-text">Apakah kamu pernah mengalami perdarahan di luar menstruasi?</span>
+                    </div>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="q18" value="ya"><label>Ya</label></label>
+                        <label class="radio-option"><input type="radio" name="q18" value="tidak"><label>Tidak</label></label>
+                    </div>
+                </div>
+                <div id="health-warning-banner" class="banner banner-warning hidden">
+                    <span class="material-icons-round">warning</span>
+                    <span class="banner-text">Ditemukan riwayat kesehatan yang memerlukan evaluasi lebih lanjut oleh tenaga kesehatan.</span>
+                </div>
+            </div>
+
+            <!-- F. GEJALA KLINIS ANEMIA -->
+            <div class="card section-gap" id="section-symptoms">
+                <div class="card-header-row">
+                    <span class="section-number">F</span>
+                    <span class="material-icons-round">monitor_heart</span>
+                    <h3>Gejala Klinis Anemia</h3>
+                    <span class="question-score-badge badge badge-info" id="symptom-subtotal">0 / 10</span>
+                </div>
+                <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:var(--space-md);">Jawab "Ya" jika kamu sering mengalami gejala berikut. Setiap "Ya" bernilai 1 poin.</p>
+                <div class="symptom-grid" id="symptom-container">
+                    <!-- Generated by JS -->
+                </div>
+                <div id="symptom-summary" class="inline-note hidden" style="margin-top:var(--space-md)"></div>
+            </div>
+
+            <!-- G. SOSIAL EKONOMI & PENGETAHUAN -->
+            <div class="card section-gap" id="section-social">
+                <div class="card-header-row">
+                    <span class="section-number">G</span>
+                    <span class="material-icons-round">school</span>
+                    <h3>Sosial Ekonomi & Pengetahuan</h3>
+                    <span class="question-score-badge badge badge-info" id="social-subtotal">0 / 2</span>
+                </div>
+                <!-- Q19 -->
+                <div class="question-block" id="q19-block">
+                    <div class="question-label">
+                        <span class="question-number">19</span>
+                        <span class="question-text">Bagaimana akses keluargamu terhadap pangan bergizi?</span>
+                    </div>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="q19" value="mudah"><label>Mudah atau cukup</label></label>
+                        <label class="radio-option"><input type="radio" name="q19" value="terbatas"><label>Terbatas karena biaya</label></label>
+                    </div>
+                </div>
+                <!-- Q20 -->
+                <div class="question-block" id="q20-block">
+                    <div class="question-label">
+                        <span class="question-number">20</span>
+                        <span class="question-text">Apakah kamu pernah mendapatkan edukasi tentang anemia?</span>
+                    </div>
+                    <div class="radio-group">
+                        <label class="radio-option"><input type="radio" name="q20" value="sekolah_nakes"><label>Pernah dari sekolah atau tenaga kesehatan</label></label>
+                        <label class="radio-option"><input type="radio" name="q20" value="media"><label>Pernah dari media atau sumber lainnya</label></label>
+                        <label class="radio-option"><input type="radio" name="q20" value="belum_pernah"><label>Belum pernah</label></label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TANDA BAHAYA -->
+            <div class="danger-section section-gap" id="section-danger">
+                <div class="card-header-row">
+                    <span class="material-icons-round">emergency</span>
+                    <h3>Tanda Bahaya</h3>
+                    <span class="badge badge-danger" style="margin-left:auto; font-size:0.72rem">Tidak menambah skor</span>
+                </div>
+                <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:var(--space-md);">Centang jika ditemukan salah satu tanda bahaya berikut. Tanda bahaya akan memicu rekomendasi rujukan segera tanpa menunggu interpretasi skor.</p>
+                <div class="symptom-grid" id="danger-container">
+                    <!-- Generated by JS -->
+                </div>
+            </div>
+
+            <!-- DISCLAIMER -->
+            <div class="disclaimer" id="disclaimer-section">
+                <span class="material-icons-round">gavel</span>
+                <strong>Disclaimer:</strong> Dashboard ini merupakan alat skrining awal faktor risiko anemia dan bukan alat diagnosis. Diagnosis anemia tetap memerlukan pemeriksaan kadar hemoglobin serta evaluasi tenaga kesehatan. Hasil skor digunakan untuk menentukan prioritas pemeriksaan dan intervensi, bukan untuk memberikan pengobatan mandiri.
+            </div>
+
+            <!-- ACTION BAR -->
+            <div class="action-bar">
+                <button class="btn btn-primary" id="btn-calculate" onclick="calculateAndSave()">
+                    <span class="material-icons-round">calculate</span> Hitung & Simpan
+                </button>
+                <button class="btn btn-secondary" id="btn-reset" onclick="resetForm()">
+                    <span class="material-icons-round">restart_alt</span> Reset
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 2: HASIL INDIVIDU ==================== -->
+        <div class="tab-page" id="page-individual">
+            <div id="individual-empty" class="empty-state">
+                <span class="material-icons-round">person_search</span>
+                <h3>Belum ada data</h3>
+                <p>Isi kuesioner terlebih dahulu atau pilih responden dari tabel data.</p>
+            </div>
+            <div id="individual-content" class="hidden">
+                <!-- Danger banner -->
+                <div id="result-danger-banner" class="banner banner-danger hidden">
+                    <span class="material-icons-round">emergency</span>
+                    <span class="banner-text">Terdapat tanda bahaya. Responden perlu segera dirujuk atau diperiksa oleh tenaga kesehatan tanpa menunggu interpretasi skor.</span>
+                </div>
+
+                <!-- Respondent header -->
+                <div class="card section-gap" id="result-header-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-md)">
+                        <div>
+                            <h3 id="result-name" style="margin-bottom:4px"></h3>
+                            <p style="font-size:0.82rem; color:var(--text-secondary)" id="result-meta"></p>
+                        </div>
+                        <div style="text-align:right">
+                            <p style="font-size:0.78rem; color:var(--text-muted)" id="result-bmi-info"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="results-two-col">
+                    <!-- LEFT: Risk Score -->
+                    <div>
+                        <div class="result-section">
+                            <div class="result-section-title">
+                                <span class="material-icons-round">assessment</span>
+                                <h3>Hasil Skrining Faktor Risiko</h3>
+                            </div>
+                            <div class="card">
+                                <div class="gauge-container" id="result-gauge"></div>
+                                <div id="result-risk-interpretation" style="font-size:0.85rem; color:var(--text-secondary); text-align:center; padding:0 var(--space-md) var(--space-md);"></div>
+                            </div>
+                        </div>
+
+                        <!-- Subscores -->
+                        <div class="result-section">
+                            <div class="result-section-title">
+                                <span class="material-icons-round">bar_chart</span>
+                                <h3>Skor per Bagian</h3>
+                            </div>
+                            <div class="card">
+                                <div class="subscore-list" id="result-subscores"></div>
+                            </div>
+                        </div>
+
+                        <!-- Dominant Factors -->
+                        <div class="result-section">
+                            <div class="result-section-title">
+                                <span class="material-icons-round">priority_high</span>
+                                <h3>Faktor Risiko Dominan</h3>
+                            </div>
+                            <div class="card">
+                                <div class="factor-list" id="result-dominant-factors"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: Hb Result -->
+                    <div>
+                        <div class="result-section">
+                            <div class="result-section-title">
+                                <span class="material-icons-round">bloodtype</span>
+                                <h3>Hasil Pemeriksaan Hb</h3>
+                            </div>
+                            <div class="card" id="result-hb-card"></div>
+                        </div>
+
+                        <!-- Age note -->
+                        <div id="result-age-note" class="inline-note hidden" style="margin-bottom:var(--space-lg)"></div>
+
+                        <!-- Recommendations -->
+                        <div class="result-section">
+                            <div class="result-section-title">
+                                <span class="material-icons-round">checklist</span>
+                                <h3>Rekomendasi Gabungan</h3>
+                            </div>
+                            <div id="result-recommendations"></div>
+                        </div>
+
+                        <!-- Ferritin note -->
+                        <div class="inline-note" style="margin-top:var(--space-md)">
+                            <span class="material-icons-round" style="font-size:16px; vertical-align:middle">science</span>
+                            Konfirmasi status defisiensi besi lebih lanjut dapat menggunakan pemeriksaan feritin serum sesuai indikasi tenaga kesehatan.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Score vs Hb separator -->
+                <div class="score-hb-separator">
+                    <span class="material-icons-round" style="font-size:18px; vertical-align:middle">compare_arrows</span>
+                    Skor risiko dan kadar Hb memberikan informasi yang berbeda. Skor digunakan untuk mengidentifikasi faktor risiko dan menentukan prioritas pemeriksaan, sedangkan kadar Hb digunakan untuk menentukan status anemia.
+                </div>
+
+                <!-- Export button -->
+                <div class="action-bar">
+                    <button class="btn btn-primary" onclick="exportIndividualPDF()">
+                        <span class="material-icons-round">picture_as_pdf</span> Ekspor PDF Hasil Individu
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 3: DASHBOARD AGREGAT ==================== -->
+        <div class="tab-page" id="page-dashboard">
+            <div id="dashboard-empty" class="empty-state">
+                <span class="material-icons-round">dashboard</span>
+                <h3>Belum ada data</h3>
+                <p>Masukkan data responden terlebih dahulu melalui tab Kuesioner.</p>
+            </div>
+            <div id="dashboard-content" class="hidden">
+                <!-- Filters -->
+                <div class="filter-panel" id="dashboard-filters">
+                    <div class="field">
+                        <label>Sekolah</label>
+                        <select id="filter-school"><option value="">Semua</option></select>
+                    </div>
+                    <div class="field">
+                        <label>Kelas</label>
+                        <select id="filter-class"><option value="">Semua</option></select>
+                    </div>
+                    <div class="field">
+                        <label>Usia</label>
+                        <select id="filter-age"><option value="">Semua</option></select>
+                    </div>
+                    <div class="field">
+                        <label>Kategori Risiko</label>
+                        <select id="filter-risk">
+                            <option value="">Semua</option>
+                            <option value="low">Risiko Rendah</option>
+                            <option value="medium">Risiko Sedang</option>
+                            <option value="high">Risiko Tinggi</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Status Hb</label>
+                        <select id="filter-hb">
+                            <option value="">Semua</option>
+                            <option value="normal">Normal</option>
+                            <option value="mild">Anemia Ringan</option>
+                            <option value="moderate">Anemia Sedang</option>
+                            <option value="severe">Anemia Berat</option>
+                            <option value="unchecked">Belum Diperiksa</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Kepatuhan TTD</label>
+                        <select id="filter-ttd">
+                            <option value="">Semua</option>
+                            <option value="rutin">Rutin</option>
+                            <option value="tidak_rutin">Tidak Rutin</option>
+                            <option value="tidak_dapat">Tidak Mendapat</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Tanda Bahaya</label>
+                        <select id="filter-danger">
+                            <option value="">Semua</option>
+                            <option value="yes">Ada Tanda Bahaya</option>
+                            <option value="no">Tidak Ada</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Periode</label>
+                        <input type="month" id="filter-period">
+                    </div>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="kpi-grid" id="dashboard-kpis"></div>
+
+                <!-- Charts -->
+                <div class="charts-grid" id="dashboard-charts">
+                    <div class="chart-card">
+                        <h4><span class="material-icons-round" style="font-size:18px; vertical-align:middle; color:var(--accent-secondary)">donut_large</span> Distribusi Kategori Risiko</h4>
+                        <div class="chart-canvas-wrap"><canvas id="chart-risk-dist" height="250"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <h4><span class="material-icons-round" style="font-size:18px; vertical-align:middle; color:var(--accent-secondary)">bar_chart</span> Distribusi Status Hb</h4>
+                        <div class="chart-canvas-wrap"><canvas id="chart-hb-dist" height="250"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <h4><span class="material-icons-round" style="font-size:18px; vertical-align:middle; color:var(--accent-secondary)">trending_up</span> Top 5 Faktor Risiko</h4>
+                        <div class="chart-canvas-wrap"><canvas id="chart-top-factors" height="250"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <h4><span class="material-icons-round" style="font-size:18px; vertical-align:middle; color:var(--accent-secondary)">radar</span> Rata-rata Skor per Bagian</h4>
+                        <div class="chart-canvas-wrap"><canvas id="chart-avg-scores" height="250"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- Respondent Table -->
+                <div class="section-title">
+                    <span class="material-icons-round">table_chart</span>
+                    <h2>Data Responden</h2>
+                </div>
+                <div class="table-wrapper">
+                    <table id="dashboard-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Inisial</th>
+                                <th>Usia</th>
+                                <th>Kelas</th>
+                                <th>Sekolah</th>
+                                <th>Skor</th>
+                                <th>Kategori</th>
+                                <th>Hb</th>
+                                <th>Status Hb</th>
+                                <th>Tanda Bahaya</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboard-table-body"></tbody>
+                    </table>
+                </div>
+
+                <!-- Export buttons -->
+                <div class="action-bar" style="margin-top:var(--space-xl)">
+                    <button class="btn btn-secondary" onclick="exportCSV()">
+                        <span class="material-icons-round">download</span> Ekspor CSV
+                    </button>
+                    <button class="btn btn-primary" onclick="exportDashboardPDF()">
+                        <span class="material-icons-round">picture_as_pdf</span> Ekspor PDF Rekap
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 4: DATA & EKSPOR ==================== -->
+        <div class="tab-page" id="page-data">
+            <div class="section-title">
+                <span class="material-icons-round">storage</span>
+                <h2>Manajemen Data & Ekspor</h2>
+            </div>
+
+            <div id="data-empty" class="empty-state">
+                <span class="material-icons-round">folder_open</span>
+                <h3>Belum ada data</h3>
+                <p>Masukkan data responden terlebih dahulu.</p>
+            </div>
+
+            <div id="data-content" class="hidden">
+                <!-- Summary -->
+                <div class="card section-gap">
+                    <div class="card-header-row">
+                        <span class="material-icons-round">summarize</span>
+                        <h3>Ringkasan Data</h3>
+                    </div>
+                    <div class="kpi-grid" id="data-summary-kpis"></div>
+                </div>
+
+                <!-- Full table -->
+                <div class="card section-gap">
+                    <div class="card-header-row">
+                        <span class="material-icons-round">table_rows</span>
+                        <h3>Seluruh Data Responden</h3>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="data-full-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nama/Inisial</th>
+                                    <th>Usia</th>
+                                    <th>Kelas</th>
+                                    <th>Sekolah</th>
+                                    <th>BB</th>
+                                    <th>TB</th>
+                                    <th>BMI</th>
+                                    <th>Hb</th>
+                                    <th>Skor</th>
+                                    <th>Kategori</th>
+                                    <th>Status Hb</th>
+                                    <th>T. Bahaya</th>
+                                    <th>Tanggal</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="data-full-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Export options -->
+                <div class="card section-gap">
+                    <div class="card-header-row">
+                        <span class="material-icons-round">file_download</span>
+                        <h3>Ekspor Data</h3>
+                    </div>
+                    <div class="form-grid">
+                        <div>
+                            <h4 style="margin-bottom:var(--space-sm); color:var(--text-primary)">CSV Data Responden</h4>
+                            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:var(--space-md)">Ekspor seluruh data dalam format CSV.</p>
+                            <button class="btn btn-secondary" onclick="exportCSV()"><span class="material-icons-round">table_chart</span> Unduh CSV</button>
+                        </div>
+                        <div>
+                            <h4 style="margin-bottom:var(--space-sm); color:var(--text-primary)">PDF Rekap Dashboard</h4>
+                            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:var(--space-md)">Ekspor rekap agregat dalam format PDF.</p>
+                            <button class="btn btn-secondary" onclick="exportDashboardPDF()"><span class="material-icons-round">picture_as_pdf</span> Unduh PDF Rekap</button>
+                        </div>
+                        <div>
+                            <h4 style="margin-bottom:var(--space-sm); color:var(--text-primary)">PDF Hasil Individu</h4>
+                            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:var(--space-md)">Pilih responden dari tabel untuk ekspor individual.</p>
+                            <button class="btn btn-secondary" disabled><span class="material-icons-round">person</span> Pilih dari Tabel</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Danger: Clear data -->
+                <div class="card" style="margin-top:var(--space-xl)">
+                    <div class="card-header-row">
+                        <span class="material-icons-round" style="color:var(--danger)">delete_forever</span>
+                        <h3 style="color:var(--danger)">Hapus Semua Data</h3>
+                    </div>
+                    <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:var(--space-md)">Tindakan ini tidak dapat dibatalkan. Seluruh data responden akan dihapus.</p>
+                    <button class="btn btn-danger" onclick="clearAllData()"><span class="material-icons-round">delete</span> Hapus Semua Data</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer>
+        <p>Dashboard Skrining Faktor Risiko Anemia Remaja Putri &copy; 2026 — Alat Skrining Awal, Bukan Alat Diagnosis</p>
+    </footer>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <!-- html2pdf for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- App -->
+    <script src="scoring-config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
